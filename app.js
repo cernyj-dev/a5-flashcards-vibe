@@ -7,10 +7,19 @@
   var ORIGINAL_ORDER = CARDS.map(function (c) { return c.id; });
 
   // ---- State ---------------------------------------------------------------
+  var loaded = Schedule.load(ORIGINAL_ORDER, Schedule.today());
+
   var state = {
-    order: ORIGINAL_ORDER.slice(), // card ids in the current order
+    // Saved between visits: one schedule record per card (see schedule.js).
+    records: loaded.records,
+    storageOk: loaded.ok,
+    // This session only:
+    mode: 'due',                   // 'due' = cards due today, 'all' = every card
+    sessionDeck: [],               // the cards this session started with (what Restart goes back to)
+    order: [],                     // card ids in the current order
     index: 0,                      // position in `order`
-    marks: {},                     // id -> 'known' | 'review'
+    marks: {},                     // id -> 'known' | 'review', this round only
+    base: {},                      // id -> schedule record before it was first marked this round
     flipped: false,
     reviewRound: false,            // true while studying only the cards marked 'to review'
     view: 'study'                  // 'study' | 'summary'
@@ -53,6 +62,12 @@
     backToCards: $('btn-back-to-cards'),
     summaryRestart: $('btn-summary-restart'),
     reviewRoundBtn: $('btn-review-round'),
+    modeDue: $('mode-due'),
+    modeAll: $('mode-all'),
+    countDue: $('count-due'),
+    countAll: $('count-all'),
+    dueNote: $('due-note'),
+    resetProgress: $('btn-reset-progress'),
     toast: $('toast')
   };
 
@@ -201,7 +216,44 @@
     el.listReview.textContent = words(review);
   }
 
+  function dateLabel(dateStr) {
+    var n = Schedule.daysBetween(Schedule.today(), dateStr);
+    if (n === 1) return 'tomorrow';
+    if (n < 7) return 'in ' + n + ' days';
+    var p = dateStr.split('-');
+    return 'on ' + new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
+      .toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  function renderDue() {
+    var t = Schedule.today();
+    var n = ORIGINAL_ORDER.length;
+    var due = Schedule.dueIds(ORIGINAL_ORDER, state.records, t).length;
+    var next = Schedule.nextDue(ORIGINAL_ORDER, state.records, t);
+    el.countDue.textContent = String(due);
+    el.countAll.textContent = String(n);
+    el.modeDue.setAttribute('aria-pressed', String(state.mode === 'due'));
+    el.modeAll.setAttribute('aria-pressed', String(state.mode === 'all'));
+    el.modeDue.disabled = due === 0 && state.mode !== 'due';
+    el.modeDue.dataset.attention = String(due > 0);
+
+    var text;
+    if (due === 0) {
+      text = 'All caught up for today.' + (next ? ' Next review ' + dateLabel(next.date) + ' (' + plural(next.count, 'card', 'cards') + ').' : '');
+    } else if (due === n) {
+      text = 'All ' + n + ' cards are due today.';
+    } else {
+      text = due + ' of ' + n + (due === 1 ? ' card is' : ' cards are') + ' due today.' +
+        (next ? ' Next review ' + dateLabel(next.date) + '.' : '');
+    }
+    if (!state.storageOk) text += ' Progress can’t be saved in this browser.';
+    el.dueNote.textContent = text;
+  }
+
   function render() {
+    renderDue();
     var summary = state.view === 'summary';
     el.studyView.hidden = summary;
     el.summaryView.hidden = !summary;
@@ -250,9 +302,47 @@
   function mark(status) {
     if (state.view !== 'study') return;
     var id = state.order[state.index];
+    // Work from the record as it was before this round, so changing your mind
+    // (known -> to review) never counts twice.
+    if (!state.base[id]) state.base[id] = Schedule.copy(state.records[id]);
+    state.records[id] = Schedule.apply(state.base[id], status, Schedule.today());
     state.marks[id] = status;
+    state.storageOk = Schedule.save(state.records);
     renderMarks();
     renderDeckList();
+    renderDue();
+  }
+
+  // Begin a fresh session: the cards due today (most urgent first), or all cards.
+  // If nothing is due, practise all cards instead.
+  function startSession(mode) {
+    var ids = mode === 'due' ? Schedule.dueIds(ORIGINAL_ORDER, state.records, Schedule.today()) : [];
+    if (ids.length === 0) { mode = 'all'; ids = ORIGINAL_ORDER.slice(); }
+    state.mode = mode;
+    state.sessionDeck = ids.slice();
+    state.order = ids.slice();
+    state.index = 0;
+    state.marks = {};
+    state.base = {};
+    state.reviewRound = false;
+    state.view = 'study';
+    snapToFront();
+  }
+
+  function switchMode(mode) {
+    startSession(mode);
+    render();
+    playEnter();
+    toast(state.mode === 'due' ? 'Studying cards due today' : 'Studying all cards');
+  }
+
+  function resetProgress() {
+    if (!window.confirm('Erase all saved progress? Every card will be due again today.')) return;
+    var t = Schedule.today();
+    ORIGINAL_ORDER.forEach(function (id) { state.records[id] = Schedule.fresh(t); });
+    state.storageOk = Schedule.save(state.records);
+    switchMode('due');
+    toast('Saved progress erased');
   }
 
   function doShuffle() {
@@ -270,6 +360,7 @@
     var ids = state.order.filter(function (id) { return state.marks[id] === 'review'; });
     if (ids.length === 0) return;
     ids.forEach(function (id) { delete state.marks[id]; });
+    state.base = {};
     state.order = ids;
     state.index = 0;
     state.reviewRound = true;
@@ -282,9 +373,10 @@
 
   function doRestart() {
     state.reviewRound = false;
-    state.order = ORIGINAL_ORDER.slice();
+    state.order = state.sessionDeck.slice();
     state.index = 0;
     state.marks = {};
+    state.base = {};
     state.view = 'study';
     snapToFront();
     render();
@@ -322,6 +414,11 @@
   el.summaryRestart.addEventListener('click', doRestart);
   el.backToCards.addEventListener('click', backToCards);
   el.reviewRoundBtn.addEventListener('click', startReviewRound);
+  el.modeDue.addEventListener('click', function () { switchMode('due'); });
+  el.modeAll.addEventListener('click', function () { switchMode('all'); });
+  el.resetProgress.addEventListener('click', resetProgress);
+  // A tab left open overnight: refresh the "due today" numbers when you come back to it.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderDue(); });
   el.deckList.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-index]');
     if (b) goTo(Number(b.dataset.index));
@@ -342,5 +439,6 @@
     else if (key === 'r') mark('review');
   });
 
+  startSession('due');
   render();
 })();

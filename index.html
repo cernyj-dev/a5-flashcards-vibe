@@ -29,6 +29,18 @@
       </div>
     </header>
 
+    <section class="due" aria-label="Schedule">
+      <div class="modes" role="group" aria-label="Which cards to study">
+        <button id="mode-due" class="mode" type="button" aria-pressed="true">
+          Due today <b id="count-due" class="count">0</b>
+        </button>
+        <button id="mode-all" class="mode" type="button" aria-pressed="false">
+          All cards <b id="count-all" class="count">0</b>
+        </button>
+      </div>
+      <p id="due-note" class="due-note"></p>
+    </section>
+
     <main>
       <!-- Study view -->
       <section id="study-view" aria-label="Flashcards">
@@ -128,10 +140,15 @@
       </section>
     </main>
 
+    <footer class="foot">
+      <button id="btn-reset-progress" class="link" type="button">Reset saved progress</button>
+    </footer>
+
     <p id="toast" class="toast" role="status" aria-live="polite"></p>
   </div>
 
   <script src="cards.js"></script>
+  <script src="schedule.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

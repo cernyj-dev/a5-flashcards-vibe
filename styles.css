@@ -87,6 +87,59 @@ button:disabled { cursor: not-allowed; }
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 
+/* ---- Due today / mode switch ------------------------------------------ */
+.due { margin-bottom: 18px; }
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #e8e1d0;
+}
+.mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .95rem;
+  transition: background .15s, color .15s;
+}
+.mode:hover:not(:disabled):not([aria-pressed="true"]) { background: rgba(255, 253, 248, .6); }
+.mode[aria-pressed="true"] { background: var(--paper); color: var(--blue-deep); box-shadow: 0 1px 3px rgba(28, 35, 51, .15); }
+.mode:disabled { opacity: .45; }
+.count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(27, 75, 155, .12);
+  color: var(--blue-deep);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.mode[data-attention="true"] .count { background: var(--review); color: #fff; } /* something is due */
+.due-note { margin: 8px 4px 0; font-size: .88rem; color: var(--muted); }
+.due-note strong { color: var(--ink); }
+
+.foot { margin-top: 28px; text-align: center; }
+.link {
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font-size: .85rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:hover { color: var(--review); }
+
 /* ---- Progress ---------------------------------------------------------- */
 .progress { margin-bottom: 14px; }
 .progress-row {
