@@ -72,6 +72,9 @@
     countAll: $('count-all'),
     dueNote: $('due-note'),
     resetProgress: $('btn-reset-progress'),
+    theme: $('btn-theme'),
+    themeUse: $('theme-icon'),
+    themeLabel: $('theme-label'),
     summaryResult: $('summary-result'),
     medalBlock: $('medal-block'),
     medalUse: $('medal-use'),
@@ -418,6 +421,28 @@
     toast(state.mode === 'due' ? 'Studying cards due today' : 'Studying all cards');
   }
 
+  // ---- Theme: Auto (follow the system) -> Light -> Dark -----------------------
+  var themePref = Theme.read();
+
+  function renderTheme() {
+    var icon = themePref === 'auto' ? 'auto' : themePref === 'light' ? 'sun' : 'moon';
+    var nextPref = Theme.next(themePref);
+    el.themeUse.setAttribute('href', '#icon-' + icon);
+    el.themeLabel.textContent = Theme.LABEL[themePref];
+    var label = 'Theme: ' + Theme.LABEL[themePref] + (themePref === 'auto' ? ', follows your device' : '') +
+      '. Switch to ' + Theme.LABEL[nextPref] + '.';
+    el.theme.setAttribute('aria-label', label);
+    el.theme.title = label;
+  }
+
+  function cycleTheme() {
+    themePref = Theme.next(themePref);
+    Theme.apply(themePref);
+    Theme.write(themePref);
+    renderTheme();
+    toast('Theme: ' + Theme.LABEL[themePref] + (themePref === 'auto' ? ' (follows your device)' : ''));
+  }
+
   function resetProgress() {
     if (!window.confirm('Erase all saved progress and medals? Every card will be due again today.')) return;
     var t = Schedule.today();
@@ -501,6 +526,7 @@
   el.modeDue.addEventListener('click', function () { switchMode('due'); });
   el.modeAll.addEventListener('click', function () { switchMode('all'); });
   el.resetProgress.addEventListener('click', resetProgress);
+  el.theme.addEventListener('click', cycleTheme);
   // A tab left open overnight: refresh the "due today" numbers when you come back to it.
   document.addEventListener('visibilitychange', function () { if (!document.hidden) renderDue(); });
   el.deckList.addEventListener('click', function (e) {
@@ -523,6 +549,7 @@
     else if (key === 'r') mark('review');
   });
 
+  renderTheme();
   startSession('due');
   render();
 })();

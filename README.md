@@ -21,6 +21,7 @@ Publish directory is the repo root; no build command.
 | `cards.js` | The deck (edit here to add or change words) |
 | `schedule.js` | Spaced repetition rules and saving to the browser (no DOM code) |
 | `medals.js` | Medal thresholds, the collection, and saving it (no DOM code) |
+| `theme.js` | Light / dark theme choice (loaded in `<head>` so there is no flash) |
 | `app.js` | State and behaviour |
 
 ## How it maps to the acceptance criteria (`docs/acceptance.md`)
@@ -62,4 +63,14 @@ Below bronze there is no medal, and the summary says how many known cards the ne
 - **Restart** begins a new attempt, so it can earn a new medal. **Review rounds** never earn medals.
 - **Reset saved progress** erases the medals too.
 - The thresholds are at the top of `medals.js`.
+
+## Dark mode
+The app follows your device's light/dark setting by default. The button under the title (**Auto**, **Light** or **Dark**) lets you choose yourself:
+
+- It cycles *Auto → Light → Dark* (or *Auto → Dark → Light* on a light device), so the first press always changes what you see.
+- **Auto** means "follow my device" and also reacts if the device switches (for example at sunset).
+- Light and Dark are saved in the browser (`palavras.theme.v1`) and applied before the page is drawn. Pressing back to Auto removes the saved choice.
+- The tagline under the title is hidden on screens narrower than 480 px to make room for the button.
+
+Colours are CSS variables at the top of `styles.css`. The dark values appear twice there (one for a saved "Dark" choice, one for Auto on a dark device) and must stay identical.
 

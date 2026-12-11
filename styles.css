@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;     /* native controls and scrollbars follow the theme */
   --bg: #f4efe4;
   --paper: #fffdf8;
   --ink: #1c2333;
@@ -6,23 +7,123 @@
   --line: #ddd5c4;
 
   --blue: #1b4b9b;
-  --blue-deep: #12336f;
   --blue-soft: #dce6f6;
 
-  --known: #1f6d46;
   --known-soft: #def0e5;
-  --review: #b34f07;
   --review-soft: #fdf0e0;
 
   --radius: 20px;
   --shadow: 0 1px 2px rgba(28, 35, 51, .06), 0 10px 30px rgba(28, 35, 51, .10);
+
+  /* roles (light values are the original colours) */
+  --heading: #12336f;           /* headings and blue text */
+  --blue-fill: #1b4b9b;         /* primary button background (white text) */
+  --blue-fill-hover: #12336f;
+  --back-bg: #12336f;           /* back face of the card */
+  --known-fill: #1f6d46;        /* solid green (white text) */
+  --known-text: #1f6d46;        /* green text on a light surface */
+  --known-line: #b5d9c3;
+  --review-fill: #b34f07;       /* solid orange (white text) */
+  --review-fill-hover: #8f4106;
+  --review-text: #b34f07;       /* orange text on a light surface */
+  --review-line: #f0c9a0;
+  --chip-neutral: #ebe5d6;
+  --track: #e8e1d0;             /* behind the Due today / All cards switch */
+  --seg-on: #fffdf8;            /* the selected side of that switch */
+  --seg-shadow: 0 1px 3px rgba(28, 35, 51, .15);
+  --hover-soft: rgba(255, 253, 248, .6);
+  --count-bg: rgba(27, 75, 155, .12);
+  --dots: rgba(27, 75, 155, .07);
+  --gold-text: #8a6400;
+  --silver-text: #4d5664;
+  --bronze-text: #82470f;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* ---- Dark theme ------------------------------------------------------------
+   Used when the user picked "Dark", or when they follow the system (no choice saved)
+   and the system is dark. The two blocks below must hold the same declarations
+   (checked by a test); only the selector differs. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1320;
+  --paper: #171e2e;
+  --ink: #e7ebf3;
+  --muted: #a3aec4;
+  --line: #2c3652;
+
+  --blue: #7aa5f5;
+  --blue-soft: #25324f;
+  --known-soft: #163325;
+  --review-soft: #3a2514;
+
+  --heading: #b3cdfa;
+  --blue-fill: #2f62c4;
+  --blue-fill-hover: #3c70d6;
+  --back-bg: #1c3a78;
+  --known-fill: #1f6d46;
+  --known-text: #7ddba3;
+  --known-line: #2e6a49;
+  --review-fill: #b34f07;
+  --review-fill-hover: #c65a0b;
+  --review-text: #ffb27a;
+  --review-line: #8a5222;
+  --chip-neutral: #232d45;
+  --track: #0a0e18;
+  --seg-on: #2b3858;
+  --seg-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  --hover-soft: rgba(255, 255, 255, .06);
+  --count-bg: rgba(122, 165, 245, .2);
+  --dots: rgba(122, 165, 245, .07);
+  --gold-text: #f0c850;
+  --silver-text: #c7d0de;
+  --bronze-text: #eaa66e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .5);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1320;
+    --paper: #171e2e;
+    --ink: #e7ebf3;
+    --muted: #a3aec4;
+    --line: #2c3652;
+
+    --blue: #7aa5f5;
+    --blue-soft: #25324f;
+    --known-soft: #163325;
+    --review-soft: #3a2514;
+
+    --heading: #b3cdfa;
+    --blue-fill: #2f62c4;
+    --blue-fill-hover: #3c70d6;
+    --back-bg: #1c3a78;
+    --known-fill: #1f6d46;
+    --known-text: #7ddba3;
+    --known-line: #2e6a49;
+    --review-fill: #b34f07;
+    --review-fill-hover: #c65a0b;
+    --review-text: #ffb27a;
+    --review-line: #8a5222;
+    --chip-neutral: #232d45;
+    --track: #0a0e18;
+    --seg-on: #2b3858;
+    --seg-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+    --hover-soft: rgba(255, 255, 255, .06);
+    --count-bg: rgba(122, 165, 245, .2);
+    --dots: rgba(122, 165, 245, .07);
+    --gold-text: #f0c850;
+    --silver-text: #c7d0de;
+    --bronze-text: #eaa66e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .5);
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 
 body {
   margin: 0;
@@ -30,7 +131,7 @@ body {
   font-family: var(--sans);
   color: var(--ink);
   background:
-    radial-gradient(circle at 1px 1px, rgba(27, 75, 155, .07) 1px, transparent 0) 0 0 / 22px 22px,
+    radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 0) 0 0 / 22px 22px,
     var(--bg);
   line-height: 1.45;
 }
@@ -61,10 +162,15 @@ button:disabled { cursor: not-allowed; }
   font-family: var(--serif);
   font-size: 1.85rem;
   letter-spacing: -.01em;
-  color: var(--blue-deep);
+  color: var(--heading);
   line-height: 1.1;
 }
-.tagline { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
+.brand-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; }
+.tagline { margin: 0; font-size: .85rem; color: var(--muted); }
+.tool.theme { min-height: 36px; padding: 0 11px; font-size: .82rem; }
+@media (max-width: 479px) {
+  .tagline { display: none; } /* the title says it; the space is needed for the buttons */
+}
 
 .tools { display: flex; gap: 8px; flex-shrink: 0; }
 .tool, .ghost {
@@ -95,7 +201,7 @@ button:disabled { cursor: not-allowed; }
   gap: 4px;
   padding: 4px;
   border-radius: 16px;
-  background: #e8e1d0;
+  background: var(--track);
 }
 .mode {
   display: inline-flex;
@@ -112,19 +218,19 @@ button:disabled { cursor: not-allowed; }
   font-size: .95rem;
   transition: background .15s, color .15s;
 }
-.mode:hover:not(:disabled):not([aria-pressed="true"]) { background: rgba(255, 253, 248, .6); }
-.mode[aria-pressed="true"] { background: var(--paper); color: var(--blue-deep); box-shadow: 0 1px 3px rgba(28, 35, 51, .15); }
+.mode:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--hover-soft); }
+.mode[aria-pressed="true"] { background: var(--seg-on); color: var(--heading); box-shadow: var(--seg-shadow); }
 .mode:disabled { opacity: .45; }
 .count {
   min-width: 26px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(27, 75, 155, .12);
-  color: var(--blue-deep);
+  background: var(--count-bg);
+  color: var(--heading);
   font-size: .85rem;
   font-variant-numeric: tabular-nums;
 }
-.mode[data-attention="true"] .count { background: var(--review); color: #fff; } /* something is due */
+.mode[data-attention="true"] .count { background: var(--review-fill); color: #fff; } /* something is due */
 .due-note { margin: 8px 4px 0; font-size: .88rem; color: var(--muted); }
 .due-note strong { color: var(--ink); }
 
@@ -138,7 +244,7 @@ button:disabled { cursor: not-allowed; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.link:hover { color: var(--review); }
+.link:hover { color: var(--review-text); }
 
 /* ---- Progress ---------------------------------------------------------- */
 .progress { margin-bottom: 14px; }
@@ -177,11 +283,11 @@ button:disabled { cursor: not-allowed; }
   border-radius: 999px;
   font-size: .85rem;
   font-weight: 700;
-  background: #ebe5d6;
+  background: var(--chip-neutral);
   color: var(--muted);
 }
-.pill[data-status="known"] { background: var(--known-soft); color: var(--known); }
-.pill[data-status="review"] { background: var(--review-soft); color: var(--review); }
+.pill[data-status="known"] { background: var(--known-soft); color: var(--known-text); }
+.pill[data-status="review"] { background: var(--review-soft); color: var(--review-text); }
 
 /* ---- The card ---------------------------------------------------------- */
 .card {
@@ -256,7 +362,7 @@ button:disabled { cursor: not-allowed; }
   font-size: clamp(2.5rem, 12vw, 3.75rem);
   font-weight: 700;
   line-height: 1.1;
-  color: var(--blue-deep);
+  color: var(--heading);
   overflow-wrap: anywhere;
 }
 .flip-hint {
@@ -269,9 +375,9 @@ button:disabled { cursor: not-allowed; }
 /* Back */
 .back {
   transform: rotateY(180deg);
-  background: var(--blue-deep);
+  background: var(--back-bg);
   color: #fff;
-  border: 2px solid var(--blue-deep);
+  border: 2px solid var(--back-bg);
 }
 .back::before {
   content: "";
@@ -321,19 +427,19 @@ button:disabled { cursor: not-allowed; }
 }
 .mark:active, .nav:active:not(:disabled) { transform: scale(.98); }
 
-.mark.review { color: var(--review); border-color: #f0c9a0; }
+.mark.review { color: var(--review-text); border-color: var(--review-line); }
 .mark.review:hover { background: var(--review-soft); }
-.mark.review[aria-pressed="true"] { background: var(--review); border-color: var(--review); color: #fff; }
+.mark.review[aria-pressed="true"] { background: var(--review-fill); border-color: var(--review-fill); color: #fff; }
 
-.mark.known { color: var(--known); border-color: #b5d9c3; }
+.mark.known { color: var(--known-text); border-color: var(--known-line); }
 .mark.known:hover { background: var(--known-soft); }
-.mark.known[aria-pressed="true"] { background: var(--known); border-color: var(--known); color: #fff; }
+.mark.known[aria-pressed="true"] { background: var(--known-fill); border-color: var(--known-fill); color: #fff; }
 
-.nav { color: var(--blue-deep); }
+.nav { color: var(--heading); }
 .nav:hover:not(:disabled) { background: var(--blue-soft); border-color: var(--blue); }
 .nav:disabled { opacity: .45; }
-.nav.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-.nav.primary:hover:not(:disabled) { background: var(--blue-deep); border-color: var(--blue-deep); }
+.nav.primary { background: var(--blue-fill); border-color: var(--blue-fill); color: #fff; }
+.nav.primary:hover:not(:disabled) { background: var(--blue-fill-hover); border-color: var(--blue-fill-hover); }
 
 /* ---- Deck order -------------------------------------------------------- */
 .deck { margin-top: 28px; }
@@ -368,10 +474,10 @@ button:disabled { cursor: not-allowed; }
 .chip-num { font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .chip-word { font-weight: 600; }
 .chip-icon { font-weight: 800; }
-.chip[data-status="known"] { background: var(--known); border-color: var(--known); color: #fff; }
-.chip[data-status="review"] { background: var(--review); border-color: var(--review); color: #fff; }
+.chip[data-status="known"] { background: var(--known-fill); border-color: var(--known-fill); color: #fff; }
+.chip[data-status="review"] { background: var(--review-fill); border-color: var(--review-fill); color: #fff; }
 .chip[data-status="known"] .chip-num,
-.chip[data-status="review"] .chip-num { color: rgba(255, 255, 255, .85); }
+.chip[data-status="review"] .chip-num { color: #fff; }
 .chip[aria-current="true"] { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
 
 /* ---- Summary ----------------------------------------------------------- */
@@ -388,7 +494,7 @@ button:disabled { cursor: not-allowed; }
   font-family: var(--serif);
   font-size: 1.7rem;
   line-height: 1.15;
-  color: var(--blue-deep);
+  color: var(--heading);
 }
 .summary h2:focus { outline: none; }
 .lede { margin: 2px 0 0; font-size: .92rem; color: var(--muted); }
@@ -402,8 +508,8 @@ button:disabled { cursor: not-allowed; }
   padding: 8px 4px;
   border-radius: 14px;
 }
-.stat.known { background: var(--known-soft); color: var(--known); }
-.stat.review { background: var(--review-soft); color: var(--review); }
+.stat.known { background: var(--known-soft); color: var(--known-text); }
+.stat.review { background: var(--review-soft); color: var(--review-text); }
 .stat-num { font-family: var(--serif); font-size: 2.4rem; font-weight: 700; line-height: 1; }
 .stat-label { margin-top: 4px; font-size: .8rem; font-weight: 700; }
 .unmarked { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
@@ -416,17 +522,17 @@ button:disabled { cursor: not-allowed; }
   text-transform: uppercase;
 }
 .word-list p { margin: 0; font-family: var(--serif); font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
-.word-list.known h3 { color: var(--known); }
-.word-list.review h3 { color: var(--review); }
+.word-list.known h3 { color: var(--known-text); }
+.word-list.review h3 { color: var(--review-text); }
 .summary .review-cta {
   width: 100%;
   min-height: 48px;
   margin-top: 14px;
-  background: var(--review);
-  border-color: var(--review);
+  background: var(--review-fill);
+  border-color: var(--review-fill);
   color: #fff;
 }
-.summary .review-cta:hover:not(:disabled) { background: #8f4106; border-color: #8f4106; }
+.summary .review-cta:hover:not(:disabled) { background: var(--review-fill-hover); border-color: var(--review-fill-hover); }
 .summary .nav-row { margin-top: 8px; }
 .summary .nav { min-height: 48px; }
 
@@ -455,9 +561,9 @@ button:disabled { cursor: not-allowed; }
 .medal-title { margin: 4px 0 0; font-family: var(--serif); font-size: .92rem; font-weight: 700; line-height: 1.15; text-align: center; }
 .medal-title:empty { display: none; }
 .medal-hint { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
-.medal-block[data-tier="gold"] .medal-title { color: #8a6400; }
-.medal-block[data-tier="silver"] .medal-title { color: #4d5664; }
-.medal-block[data-tier="bronze"] .medal-title { color: #82470f; }
+.medal-block[data-tier="gold"] .medal-title { color: var(--gold-text); }
+.medal-block[data-tier="silver"] .medal-title { color: var(--silver-text); }
+.medal-block[data-tier="bronze"] .medal-title { color: var(--bronze-text); }
 .medal-block[data-tier="none"] .medal-title { color: var(--ink); }
 .medal-block[data-tier="none"] .medal-big { animation: none; }
 

@@ -6,6 +6,8 @@
   <title>Palavras · Portuguese flashcards</title>
   <meta name="description" content="Learn basic Portuguese words with flashcards: flip, mark what you know, shuffle and review.">
   <meta name="theme-color" content="#1b4b9b">
+  <meta name="color-scheme" content="light dark">
+  <script src="theme.js"></script><!-- applies the saved theme before the first paint -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b4b9b'/%3E%3Cpath d='M32 12 52 32 32 52 12 32Z' fill='%23fffdf8'/%3E%3Cpath d='M32 22 42 32 32 42 22 32Z' fill='%23c4572a'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -33,6 +35,15 @@
       <circle cx="32" cy="50" r="18.5" fill="#f7d96a" stroke="#a87800" stroke-width="2"/>
       <polygon points="32.0,40.0 34.5,46.6 41.5,46.9 36.0,51.3 37.9,58.1 32.0,54.2 26.1,58.1 28.0,51.3 22.5,46.9 29.5,46.6" fill="#a87800"/>
     </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="icon-auto" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+    </symbol>
     <symbol id="medal-none" viewBox="0 0 64 80">
       <polygon points="12,0 26,0 42,34 28,34" fill="#d9d2c0"/>
       <polygon points="52,0 38,0 22,34 36,34" fill="#cfc7b3"/>
@@ -45,7 +56,13 @@
     <header class="masthead">
       <div class="brand">
         <h1>Palavras</h1>
-        <p class="tagline">Basic Portuguese flashcards</p>
+        <div class="brand-row">
+          <p class="tagline">Basic Portuguese flashcards</p>
+          <button id="btn-theme" class="tool theme" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use id="theme-icon" href="#icon-auto"/></svg>
+            <span id="theme-label">Auto</span>
+          </button>
+        </div>
       </div>
       <div class="tools">
         <button id="btn-shuffle" class="tool" type="button">
