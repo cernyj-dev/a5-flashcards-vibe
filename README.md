@@ -30,4 +30,4 @@ Publish directory is the repo root; no build command.
 6. **Summary and restart:** *Finish* on the last card shows known / to-review counts (and any unmarked cards). *Restart* clears marks, restores the original order and goes back to card 1.
 7. **Responsive:** checked from 320 px to 1280 px with no horizontal scroll or clipped text.
 
-Extras: keyboard shortcuts (← → navigate, K known, R to review), a Listen button (browser text-to-speech, `pt-PT`), and reduced-motion support.
+Extras: a **Review N to-review cards** button on the summary that starts a new round with only the cards you marked *To review* (they start unmarked, and it can be repeated until none are left; *Restart* returns to the full deck), keyboard shortcuts (← → navigate, K known, R to review), a Listen button (browser text-to-speech, `pt-PT`), and reduced-motion support.

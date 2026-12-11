@@ -363,7 +363,15 @@ button:disabled { cursor: not-allowed; }
 .word-list p { margin: 0; font-family: var(--serif); font-size: 1.1rem; overflow-wrap: anywhere; }
 .word-list.known h3 { color: var(--known); }
 .word-list.review h3 { color: var(--review); }
-.summary .nav-row { margin-top: 22px; }
+.summary .review-cta {
+  width: 100%;
+  margin-top: 22px;
+  background: var(--review);
+  border-color: var(--review);
+  color: #fff;
+}
+.summary .review-cta:hover:not(:disabled) { background: #8f4106; border-color: #8f4106; }
+.summary .nav-row { margin-top: 12px; }
 
 /* ---- Status messages (screen readers only; visible feedback is the UI change itself) ---- */
 .toast {

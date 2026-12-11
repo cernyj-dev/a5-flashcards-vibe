@@ -12,6 +12,7 @@
     index: 0,                      // position in `order`
     marks: {},                     // id -> 'known' | 'review'
     flipped: false,
+    reviewRound: false,            // true while studying only the cards marked 'to review'
     view: 'study'                  // 'study' | 'summary'
   };
 
@@ -20,6 +21,7 @@
   var el = {
     studyView: $('study-view'),
     summaryView: $('summary-view'),
+    progressLabel: $('progress-label'),
     progressText: $('progress-text'),
     progressBar: $('progress-bar'),
     barFill: $('bar-fill'),
@@ -50,6 +52,7 @@
     listReview: $('list-review'),
     backToCards: $('btn-back-to-cards'),
     summaryRestart: $('btn-summary-restart'),
+    reviewRoundBtn: $('btn-review-round'),
     toast: $('toast')
   };
 
@@ -119,6 +122,7 @@
   function renderProgress() {
     var n = total();
     var pos = state.view === 'summary' ? n : state.index + 1;
+    el.progressLabel.textContent = state.reviewRound ? 'Review round' : 'Card';
     el.progressText.textContent = pos + ' / ' + n;
     el.progressBar.setAttribute('aria-valuemax', String(n));
     el.progressBar.setAttribute('aria-valuenow', String(pos));
@@ -185,7 +189,12 @@
     el.countReview.textContent = String(review.length);
     el.countUnmarked.textContent = String(unmarked.length);
     el.unmarkedLine.hidden = unmarked.length === 0;
-    el.summaryLede.textContent = 'You went through all ' + total() + ' cards.';
+    el.summaryTitle.textContent = state.reviewRound ? 'Review round complete' : 'Round complete';
+    el.summaryLede.textContent = state.reviewRound
+      ? 'You reviewed ' + total() + (total() === 1 ? ' card.' : ' cards.')
+      : 'You went through all ' + total() + ' cards.';
+    el.reviewRoundBtn.hidden = review.length === 0;
+    el.reviewRoundBtn.textContent = '↻ Review ' + review.length + (review.length === 1 ? ' to-review card' : ' to-review cards');
     el.listKnownWrap.hidden = known.length === 0;
     el.listReviewWrap.hidden = review.length === 0;
     el.listKnown.textContent = words(known);
@@ -256,7 +265,23 @@
     toast('Deck shuffled');
   }
 
+  // New round with only the cards currently marked 'to review'; they start unmarked.
+  function startReviewRound() {
+    var ids = state.order.filter(function (id) { return state.marks[id] === 'review'; });
+    if (ids.length === 0) return;
+    ids.forEach(function (id) { delete state.marks[id]; });
+    state.order = ids;
+    state.index = 0;
+    state.reviewRound = true;
+    state.view = 'study';
+    snapToFront();
+    render();
+    playEnter();
+    toast('Review round: ' + ids.length + (ids.length === 1 ? ' card' : ' cards'));
+  }
+
   function doRestart() {
+    state.reviewRound = false;
     state.order = ORIGINAL_ORDER.slice();
     state.index = 0;
     state.marks = {};
@@ -296,6 +321,7 @@
   el.restart.addEventListener('click', doRestart);
   el.summaryRestart.addEventListener('click', doRestart);
   el.backToCards.addEventListener('click', backToCards);
+  el.reviewRoundBtn.addEventListener('click', startReviewRound);
   el.deckList.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-index]');
     if (b) goTo(Number(b.dataset.index));
