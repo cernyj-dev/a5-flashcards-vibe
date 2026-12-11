@@ -20,6 +20,7 @@ Publish directory is the repo root; no build command.
 | `styles.css` | Layout, card flip, responsive rules |
 | `cards.js` | The deck (edit here to add or change words) |
 | `schedule.js` | Spaced repetition rules and saving to the browser (no DOM code) |
+| `medals.js` | Medal thresholds, the collection, and saving it (no DOM code) |
 | `app.js` | State and behaviour |
 
 ## How it maps to the acceptance criteria (`docs/acceptance.md`)
@@ -45,4 +46,20 @@ Each card moves through six boxes (Leitner system):
 - **Reset saved progress** (bottom of the page) erases everything. If saved data is missing, corrupt, or the browser blocks storage, the app still works (and says so when it can't save).
 
 **For acceptance testing:** the first visit on a browser shows all 12 cards because every card starts due. After that the *Due today* deck shrinks as cards are marked known. To repeat the checklist from a clean state, press **Reset saved progress** or use a private window.
+
+## Medals
+Finishing a round shows a medal on the summary, based on the share of the round's cards you marked **Known** (unmarked cards count as not known):
+
+| Medal | Needs | With 12 cards |
+|---|---|---|
+| Bronze | 50% | 6 |
+| Silver | 75% | 9 |
+| Gold | 90% | 11 |
+
+Below bronze there is no medal, and the summary says how many known cards the next medal needs. Medals are kept in a small collection ("Your medals") at the bottom of the page, as a compact row with a count per medal (tap the "Latest" line under it to see the rules), and are saved in the browser like the rest of your progress.
+
+- A round earns at most one medal. If you go back, change some marks and finish again, that round's medal is updated instead of a second one being added.
+- **Restart** begins a new attempt, so it can earn a new medal. **Review rounds** never earn medals.
+- **Reset saved progress** erases the medals too.
+- The thresholds are at the top of `medals.js`.
 

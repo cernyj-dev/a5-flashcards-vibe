@@ -8,12 +8,16 @@
 
   // ---- State ---------------------------------------------------------------
   var loaded = Schedule.load(ORIGINAL_ORDER, Schedule.today());
+  var loadedMedals = Medals.load();
+  var roundCounter = 0;
 
   var state = {
     // Saved between visits: one schedule record per card (see schedule.js).
     records: loaded.records,
-    storageOk: loaded.ok,
+    medals: loadedMedals.data,     // collection of medals earned (see medals.js)
+    storageOk: loaded.ok && loadedMedals.ok,
     // This session only:
+    roundId: '',                   // identifies the current attempt, so it earns at most one medal
     mode: 'due',                   // 'due' = cards due today, 'all' = every card
     sessionDeck: [],               // the cards this session started with (what Restart goes back to)
     order: [],                     // card ids in the current order
@@ -68,6 +72,12 @@
     countAll: $('count-all'),
     dueNote: $('due-note'),
     resetProgress: $('btn-reset-progress'),
+    summaryResult: $('summary-result'),
+    medalBlock: $('medal-block'),
+    medalUse: $('medal-use'),
+    medalTitle: $('medal-title'),
+    medalHint: $('medal-hint'),
+    medalLatest: $('medal-latest'),
     toast: $('toast')
   };
 
@@ -205,11 +215,14 @@
     el.countUnmarked.textContent = String(unmarked.length);
     el.unmarkedLine.hidden = unmarked.length === 0;
     el.summaryTitle.textContent = state.reviewRound ? 'Review round complete' : 'Round complete';
+    // The medal line already says "N of M known", so only review rounds need a sentence here.
     el.summaryLede.textContent = state.reviewRound
       ? 'You reviewed ' + total() + (total() === 1 ? ' card.' : ' cards.')
-      : 'You went through all ' + total() + ' cards.';
+      : '';
+    el.summaryLede.hidden = !el.summaryLede.textContent;
     el.reviewRoundBtn.hidden = review.length === 0;
     el.reviewRoundBtn.textContent = '↻ Review ' + review.length + (review.length === 1 ? ' to-review card' : ' to-review cards');
+    renderMedal(known.length, total());
     el.listKnownWrap.hidden = known.length === 0;
     el.listReviewWrap.hidden = review.length === 0;
     el.listKnown.textContent = words(known);
@@ -224,6 +237,17 @@
     return 'on ' + new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
       .toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
+
+  function pastLabel(dateStr) {
+    var n = Schedule.daysBetween(dateStr, Schedule.today());
+    if (n <= 0) return 'today';
+    if (n === 1) return 'yesterday';
+    var p = dateStr.split('-');
+    return 'on ' + new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
+      .toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
@@ -252,8 +276,46 @@
     el.dueNote.textContent = text;
   }
 
+  // The medal for the round on the summary screen.
+  function renderMedal(known, total) {
+    var block = el.medalBlock;
+    // Review rounds have no medal, so the numbers take the whole row.
+    block.hidden = state.reviewRound;
+    el.summaryResult.classList.toggle('no-medal', state.reviewRound);
+    if (state.reviewRound) {
+      block.dataset.tier = 'review';
+      el.medalUse.setAttribute('href', '#medal-none');
+      el.medalTitle.textContent = '';
+      el.medalHint.textContent = 'Review rounds are practice, so they don’t earn medals.';
+      return;
+    }
+    var tier = Medals.tierFor(known, total);
+    var next = Medals.nextTier(tier);
+    block.dataset.tier = tier || 'none';
+    el.medalUse.setAttribute('href', '#medal-' + (tier || 'none'));
+    el.medalTitle.textContent = tier ? cap(tier) + ' medal!' : 'No medal this time';
+    el.medalHint.textContent = known + ' of ' + total + ' known.' +
+      (next ? ' Know ' + Medals.needed(next, total) + ' for ' + next + '.' : (known === total ? ' A perfect round!' : ''));
+  }
+
+  // The collection of medals earned so far.
+  function renderMedals() {
+    Medals.TIERS.forEach(function (tier) {
+      var n = state.medals.counts[tier];
+      var slot = $('slot-' + tier);
+      $('count-' + tier).textContent = String(n);
+      slot.classList.toggle('locked', n === 0);
+      slot.setAttribute('aria-label', cap(tier) + ' medals: ' + n);
+    });
+    var last = state.medals.recent[0];
+    el.medalLatest.textContent = last
+      ? 'Latest: ' + last.tier + ' medal, ' + last.known + '/' + last.total + ' known, ' + pastLabel(last.date) + '.'
+      : 'Finish a round to earn your first medal.';
+  }
+
   function render() {
     renderDue();
+    renderMedals();
     var summary = state.view === 'summary';
     el.studyView.hidden = summary;
     el.summaryView.hidden = !summary;
@@ -286,13 +348,30 @@
   function next() {
     if (state.view !== 'study') return;
     if (state.index === total() - 1) {
+      awardMedal();
       state.view = 'summary';
       snapToFront();
       render();
+      window.scrollTo(0, 0); // the study page may be scrolled down; show the medal first
       el.summaryTitle.focus({ preventScroll: true });
     } else {
       goTo(state.index + 1);
     }
+  }
+
+  // Finishing a regular round earns a medal. Finishing the same round again (after going
+  // back and changing a mark) replaces that round's medal rather than adding another.
+  function awardMedal() {
+    if (state.reviewRound) return;
+    var known = state.order.filter(function (id) { return state.marks[id] === 'known'; }).length;
+    state.medals = Medals.record(state.medals, {
+      id: state.roundId,
+      tier: Medals.tierFor(known, total()),
+      known: known,
+      total: total(),
+      date: Schedule.today()
+    });
+    if (!Medals.save(state.medals)) state.storageOk = false;
   }
 
   function prev() {
@@ -325,9 +404,12 @@
     state.marks = {};
     state.base = {};
     state.reviewRound = false;
+    state.roundId = newRoundId();
     state.view = 'study';
     snapToFront();
   }
+
+  function newRoundId() { return Date.now() + '-' + (++roundCounter); }
 
   function switchMode(mode) {
     startSession(mode);
@@ -337,10 +419,11 @@
   }
 
   function resetProgress() {
-    if (!window.confirm('Erase all saved progress? Every card will be due again today.')) return;
+    if (!window.confirm('Erase all saved progress and medals? Every card will be due again today.')) return;
     var t = Schedule.today();
     ORIGINAL_ORDER.forEach(function (id) { state.records[id] = Schedule.fresh(t); });
-    state.storageOk = Schedule.save(state.records);
+    state.medals = Medals.empty();
+    state.storageOk = Schedule.save(state.records) && Medals.save(state.medals);
     switchMode('due');
     toast('Saved progress erased');
   }
@@ -377,6 +460,7 @@
     state.index = 0;
     state.marks = {};
     state.base = {};
+    state.roundId = newRoundId(); // starting over is a new attempt
     state.view = 'study';
     snapToFront();
     render();
