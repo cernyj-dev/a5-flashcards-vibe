@@ -89,7 +89,7 @@ Scale 1 (very low) to 5 (very high).
 
 | Person | Effort | Frustration | Trust in the AI output | Confidence in the final result | Comments |
 |---|---|---|---|---|---|
-| Jakub | | | | | |
+| Jakub | 2 | 2 | 3 | 4 | Final webapp looks solid, I like the light/auto/dark setting. I think it could be improved in the UX department, for example if Known or To review buttons automatically showed the next card. And obviously larger variaty of portuguese words to practice would be better, but the requirement was to have at least 8, so this isnt really anything negative. |
 | Karlo | | | | | |
 | Petar | | | | | |
 
@@ -99,11 +99,11 @@ Scale 1 (very low) to 5 (very high).
 |---|---|
 | Number of production deploys | 1 during the session (5 on the project overall) |
 | Total rework episodes | 3: 2 self-corrected by the agent (prompt 1), 1 human-triggered (prompt 6) |
-| Total defects found | 1 so far (D1, reported by Petar); manual QA pending |
+| Total defects found | 1 (D1, reported by Petar). Jakub's QA on desktop, phone, Firefox and Safari found no further defects; he reports medals work in his testing. D2 (Restart in "Due today" mode starts a full round) was considered by design and not logged. |
 | Number of prompts | 7 |
 | Prompts that needed a fix-up / retry | 1 (prompt 6) |
 | Manual code edits (count and size) | None recorded in the log; to confirm with Petar |
-| Acceptance checklist result (see `acceptance.md`) | desktop x / 7, phone x / 7 (pending) |
+| Acceptance checklist result (see `acceptance.md`) | desktop 7 / 7, phone 7 / 7 (see `acceptance.md`) |
 | Total time | 1 h 28 min 44 s (18:36:51 to 20:05:35) |
 | Biggest time sinks | Prompt 7 (dark mode, 12.5 min), prompt 1 (8.8 min), prompt 6 (6.1 min, rework) |
 | Observations for the report | Repository-context contamination (acceptance file read unprompted), unrequested features, agent self-testing, scope growth after the first working version |
