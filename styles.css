@@ -11,8 +11,8 @@
 
   --known: #1f6d46;
   --known-soft: #def0e5;
-  --review: #a9421c;
-  --review-soft: #fbe6db;
+  --review: #b34f07;
+  --review-soft: #fdf0e0;
 
   --radius: 20px;
   --shadow: 0 1px 2px rgba(28, 35, 51, .06), 0 10px 30px rgba(28, 35, 51, .10);
@@ -268,7 +268,7 @@ button:disabled { cursor: not-allowed; }
 }
 .mark:active, .nav:active:not(:disabled) { transform: scale(.98); }
 
-.mark.review { color: var(--review); border-color: #e9c3b0; }
+.mark.review { color: var(--review); border-color: #f0c9a0; }
 .mark.review:hover { background: var(--review-soft); }
 .mark.review[aria-pressed="true"] { background: var(--review); border-color: var(--review); color: #fff; }
 
@@ -315,8 +315,10 @@ button:disabled { cursor: not-allowed; }
 .chip-num { font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .chip-word { font-weight: 600; }
 .chip-icon { font-weight: 800; }
-.chip[data-status="known"] { background: var(--known-soft); border-color: #b5d9c3; color: var(--known); }
-.chip[data-status="review"] { background: var(--review-soft); border-color: #e9c3b0; color: var(--review); }
+.chip[data-status="known"] { background: var(--known); border-color: var(--known); color: #fff; }
+.chip[data-status="review"] { background: var(--review); border-color: var(--review); color: #fff; }
+.chip[data-status="known"] .chip-num,
+.chip[data-status="review"] .chip-num { color: rgba(255, 255, 255, .85); }
 .chip[aria-current="true"] { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
 
 /* ---- Summary ----------------------------------------------------------- */
