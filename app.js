@@ -1,0 +1,320 @@
+(function () {
+  'use strict';
+
+  var CARDS = window.CARDS;
+  var BY_ID = {};
+  CARDS.forEach(function (c) { BY_ID[c.id] = c; });
+  var ORIGINAL_ORDER = CARDS.map(function (c) { return c.id; });
+
+  // ---- State ---------------------------------------------------------------
+  var state = {
+    order: ORIGINAL_ORDER.slice(), // card ids in the current order
+    index: 0,                      // position in `order`
+    marks: {},                     // id -> 'known' | 'review'
+    flipped: false,
+    view: 'study'                  // 'study' | 'summary'
+  };
+
+  // ---- Elements ------------------------------------------------------------
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    studyView: $('study-view'),
+    summaryView: $('summary-view'),
+    progressText: $('progress-text'),
+    progressBar: $('progress-bar'),
+    barFill: $('bar-fill'),
+    statusPill: $('status-pill'),
+    speak: $('btn-speak'),
+    card: $('card'),
+    frontWord: $('front-word'),
+    backMeaning: $('back-meaning'),
+    backSay: $('back-say'),
+    examplePt: $('back-example-pt'),
+    exampleEn: $('back-example-en'),
+    btnReview: $('btn-review'),
+    btnKnown: $('btn-known'),
+    btnPrev: $('btn-prev'),
+    btnNext: $('btn-next'),
+    deckList: $('deck-list'),
+    shuffle: $('btn-shuffle'),
+    restart: $('btn-restart'),
+    summaryTitle: $('summary-title'),
+    summaryLede: $('summary-lede'),
+    countKnown: $('count-known'),
+    countReview: $('count-review'),
+    unmarkedLine: $('count-unmarked-line'),
+    countUnmarked: $('count-unmarked'),
+    listKnownWrap: $('list-known-wrap'),
+    listKnown: $('list-known'),
+    listReviewWrap: $('list-review-wrap'),
+    listReview: $('list-review'),
+    backToCards: $('btn-back-to-cards'),
+    summaryRestart: $('btn-summary-restart'),
+    toast: $('toast')
+  };
+
+  var STATUS_TEXT = { known: 'Known', review: 'To review', none: 'Not marked yet' };
+  var STATUS_ICON = { known: '✓', review: '↻', none: '' };
+
+  // ---- Helpers -------------------------------------------------------------
+  function currentCard() { return BY_ID[state.order[state.index]]; }
+  function total() { return state.order.length; }
+
+  function shuffled(ids) {
+    var a = ids.slice();
+    for (var attempt = 0; attempt < 20; attempt++) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      if (a.some(function (id, k) { return id !== ids[k]; })) return a;
+    }
+    // Practically unreachable; guarantees a different order anyway.
+    a.push(a.shift());
+    return a;
+  }
+
+  var toastTimer = null;
+  function toast(message) {
+    el.toast.textContent = message;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 1800);
+  }
+
+  // Put the card back on its front face instantly (no flip animation), so the
+  // next card's answer is never visible while the content is swapped.
+  function snapToFront() {
+    state.flipped = false;
+    el.card.classList.add('no-anim');
+    el.card.classList.remove('is-flipped');
+    void el.card.offsetWidth; // force reflow so the class change applies without a transition
+    el.card.classList.remove('no-anim');
+  }
+
+  function playEnter() {
+    el.card.classList.remove('enter');
+    void el.card.offsetWidth;
+    el.card.classList.add('enter');
+  }
+
+  // ---- Rendering -----------------------------------------------------------
+  function renderCard() {
+    var c = currentCard();
+    el.frontWord.textContent = c.pt;
+    el.backMeaning.textContent = c.en;
+    el.backSay.textContent = 'say: ' + c.say;
+    el.examplePt.textContent = c.examplePt;
+    el.exampleEn.textContent = c.exampleEn;
+    el.card.classList.toggle('is-flipped', state.flipped);
+    el.card.setAttribute('aria-pressed', String(state.flipped));
+    el.card.setAttribute(
+      'aria-label',
+      state.flipped
+        ? c.pt + ' means ' + c.en + '. Press to flip back.'
+        : 'Flashcard: ' + c.pt + '. Press to reveal the English meaning.'
+    );
+  }
+
+  function renderProgress() {
+    var n = total();
+    var pos = state.view === 'summary' ? n : state.index + 1;
+    el.progressText.textContent = pos + ' / ' + n;
+    el.progressBar.setAttribute('aria-valuemax', String(n));
+    el.progressBar.setAttribute('aria-valuenow', String(pos));
+    el.barFill.style.width = (pos / n * 100) + '%';
+  }
+
+  function renderMarks() {
+    var id = state.order[state.index];
+    var mark = state.marks[id] || 'none';
+    el.statusPill.dataset.status = mark;
+    el.statusPill.textContent = (STATUS_ICON[mark] ? STATUS_ICON[mark] + ' ' : '') + STATUS_TEXT[mark];
+    el.btnKnown.setAttribute('aria-pressed', String(mark === 'known'));
+    el.btnReview.setAttribute('aria-pressed', String(mark === 'review'));
+  }
+
+  function renderNav() {
+    el.btnPrev.disabled = state.index === 0;
+    el.btnNext.textContent = state.index === total() - 1 ? 'Finish ✓' : 'Next →';
+  }
+
+  function renderDeckList() {
+    el.deckList.textContent = '';
+    state.order.forEach(function (id, i) {
+      var mark = state.marks[id] || 'none';
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.status = mark;
+      b.dataset.index = String(i);
+      if (i === state.index) b.setAttribute('aria-current', 'true');
+      b.setAttribute('aria-label', (i + 1) + '. ' + BY_ID[id].pt + ' – ' + STATUS_TEXT[mark]);
+      var num = document.createElement('span');
+      num.className = 'chip-num';
+      num.textContent = String(i + 1);
+      var word = document.createElement('span');
+      word.className = 'chip-word';
+      word.textContent = BY_ID[id].pt;
+      b.appendChild(num);
+      b.appendChild(word);
+      if (STATUS_ICON[mark]) {
+        var icon = document.createElement('span');
+        icon.className = 'chip-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = STATUS_ICON[mark];
+        b.appendChild(icon);
+      }
+      li.appendChild(b);
+      el.deckList.appendChild(li);
+    });
+  }
+
+  function words(ids) {
+    return ids.map(function (id) { return BY_ID[id].pt; }).join(', ');
+  }
+
+  function renderSummary() {
+    var known = [], review = [], unmarked = [];
+    state.order.forEach(function (id) {
+      var m = state.marks[id];
+      (m === 'known' ? known : m === 'review' ? review : unmarked).push(id);
+    });
+    el.countKnown.textContent = String(known.length);
+    el.countReview.textContent = String(review.length);
+    el.countUnmarked.textContent = String(unmarked.length);
+    el.unmarkedLine.hidden = unmarked.length === 0;
+    el.summaryLede.textContent = 'You went through all ' + total() + ' cards.';
+    el.listKnownWrap.hidden = known.length === 0;
+    el.listReviewWrap.hidden = review.length === 0;
+    el.listKnown.textContent = words(known);
+    el.listReview.textContent = words(review);
+  }
+
+  function render() {
+    var summary = state.view === 'summary';
+    el.studyView.hidden = summary;
+    el.summaryView.hidden = !summary;
+    renderProgress();
+    if (summary) {
+      renderSummary();
+    } else {
+      renderCard();
+      renderMarks();
+      renderNav();
+      renderDeckList();
+    }
+  }
+
+  // ---- Actions -------------------------------------------------------------
+  function flip() {
+    if (state.view !== 'study') return;
+    state.flipped = !state.flipped;
+    renderCard();
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= total()) return;
+    snapToFront();
+    state.index = i;
+    render();
+    playEnter();
+  }
+
+  function next() {
+    if (state.view !== 'study') return;
+    if (state.index === total() - 1) {
+      state.view = 'summary';
+      snapToFront();
+      render();
+      el.summaryTitle.focus({ preventScroll: true });
+    } else {
+      goTo(state.index + 1);
+    }
+  }
+
+  function prev() {
+    if (state.view === 'study') goTo(state.index - 1);
+  }
+
+  function mark(status) {
+    if (state.view !== 'study') return;
+    var id = state.order[state.index];
+    state.marks[id] = status;
+    renderMarks();
+    renderDeckList();
+  }
+
+  function doShuffle() {
+    state.order = shuffled(state.order);
+    state.index = 0;
+    state.view = 'study';
+    snapToFront();
+    render();
+    playEnter();
+    toast('Deck shuffled');
+  }
+
+  function doRestart() {
+    state.order = ORIGINAL_ORDER.slice();
+    state.index = 0;
+    state.marks = {};
+    state.view = 'study';
+    snapToFront();
+    render();
+    playEnter();
+    toast('Started over');
+  }
+
+  function backToCards() {
+    state.view = 'study';
+    state.index = 0;
+    snapToFront();
+    render();
+    playEnter();
+  }
+
+  function speak() {
+    if (!('speechSynthesis' in window)) return;
+    var u = new SpeechSynthesisUtterance(currentCard().pt);
+    u.lang = 'pt-PT';
+    var voices = window.speechSynthesis.getVoices();
+    var v = voices.filter(function (x) { return x.lang && x.lang.toLowerCase().indexOf('pt') === 0; })[0];
+    if (v) u.voice = v;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  // ---- Wiring --------------------------------------------------------------
+  el.card.addEventListener('click', flip);
+  el.btnKnown.addEventListener('click', function () { mark('known'); });
+  el.btnReview.addEventListener('click', function () { mark('review'); });
+  el.btnNext.addEventListener('click', next);
+  el.btnPrev.addEventListener('click', prev);
+  el.shuffle.addEventListener('click', doShuffle);
+  el.restart.addEventListener('click', doRestart);
+  el.summaryRestart.addEventListener('click', doRestart);
+  el.backToCards.addEventListener('click', backToCards);
+  el.deckList.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-index]');
+    if (b) goTo(Number(b.dataset.index));
+  });
+
+  if ('speechSynthesis' in window) {
+    el.speak.hidden = false;
+    el.speak.addEventListener('click', speak);
+  }
+
+  // Keyboard: ← / → move, K = known, R = to review. Space/Enter flip the focused card.
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var key = e.key.toLowerCase();
+    if (key === 'arrowright') { e.preventDefault(); next(); }
+    else if (key === 'arrowleft') { e.preventDefault(); prev(); }
+    else if (key === 'k') mark('known');
+    else if (key === 'r') mark('review');
+  });
+
+  render();
+})();

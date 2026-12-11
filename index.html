@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Palavras · Portuguese flashcards</title>
+  <meta name="description" content="Learn basic Portuguese words with flashcards: flip, mark what you know, shuffle and review.">
+  <meta name="theme-color" content="#1b4b9b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b4b9b'/%3E%3Cpath d='M32 12 52 32 32 52 12 32Z' fill='%23fffdf8'/%3E%3Cpath d='M32 22 42 32 32 42 22 32Z' fill='%23c4572a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="masthead">
+      <div class="brand">
+        <h1>Palavras</h1>
+        <p class="tagline">Basic Portuguese flashcards</p>
+      </div>
+      <div class="tools">
+        <button id="btn-shuffle" class="tool" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+          Shuffle
+        </button>
+        <button id="btn-restart" class="tool" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Restart
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Study view -->
+      <section id="study-view" aria-label="Flashcards">
+        <div class="progress">
+          <div class="progress-row">
+            <span class="progress-label">Card</span>
+            <strong id="progress-text">1 / 12</strong>
+          </div>
+          <div id="progress-bar" class="bar" role="progressbar" aria-label="Progress through the deck" aria-valuemin="0" aria-valuemax="12" aria-valuenow="1">
+            <span id="bar-fill"></span>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <span id="status-pill" class="pill" data-status="none">Not marked yet</span>
+          <button id="btn-speak" class="ghost" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>
+            Listen
+          </button>
+        </div>
+
+        <button id="card" class="card" type="button" aria-pressed="false">
+          <span class="card-inner">
+            <span class="face front">
+              <span class="face-label">Portuguese</span>
+              <span id="front-word" class="word"></span>
+              <span class="flip-hint">Click to flip</span>
+            </span>
+            <span class="face back">
+              <span class="face-label">English</span>
+              <span id="back-meaning" class="meaning"></span>
+              <span id="back-say" class="say"></span>
+              <span class="example">
+                <span id="back-example-pt" class="example-pt"></span>
+                <span id="back-example-en" class="example-en"></span>
+              </span>
+            </span>
+          </span>
+        </button>
+
+        <div class="mark-row">
+          <button id="btn-review" class="mark review" type="button" aria-pressed="false">
+            <span aria-hidden="true">↻</span> To review
+          </button>
+          <button id="btn-known" class="mark known" type="button" aria-pressed="false">
+            <span aria-hidden="true">✓</span> Known
+          </button>
+        </div>
+
+        <div class="nav-row">
+          <button id="btn-prev" class="nav" type="button">← Back</button>
+          <button id="btn-next" class="nav primary" type="button">Next →</button>
+        </div>
+
+        <nav class="deck" aria-label="Deck order">
+          <h2>Deck order</h2>
+          <ol id="deck-list" class="deck-list"></ol>
+        </nav>
+      </section>
+
+      <!-- Summary view -->
+      <section id="summary-view" class="summary" aria-label="Summary" hidden>
+        <h2 id="summary-title" tabindex="-1">Round complete</h2>
+        <p id="summary-lede" class="lede"></p>
+
+        <div class="stats">
+          <div class="stat known">
+            <span class="stat-num" id="count-known">0</span>
+            <span class="stat-label">Known</span>
+          </div>
+          <div class="stat review">
+            <span class="stat-num" id="count-review">0</span>
+            <span class="stat-label">To review</span>
+          </div>
+        </div>
+        <p id="count-unmarked-line" class="unmarked" hidden>
+          <span id="count-unmarked">0</span> not marked
+        </p>
+
+        <div class="word-lists">
+          <div id="list-known-wrap" class="word-list known">
+            <h3>Known</h3>
+            <p id="list-known"></p>
+          </div>
+          <div id="list-review-wrap" class="word-list review">
+            <h3>To review</h3>
+            <p id="list-review"></p>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button id="btn-back-to-cards" class="nav" type="button">Back to cards</button>
+          <button id="btn-summary-restart" class="nav primary" type="button">Restart</button>
+        </div>
+      </section>
+    </main>
+
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
