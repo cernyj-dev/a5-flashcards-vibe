@@ -64,7 +64,7 @@ Scale 1 (very low) to 5 (very high).
 | Person | Effort | Frustration | Trust in the AI output | Confidence in the final result | Comments |
 |---|---|---|---|---|---|
 | Jakub | | | | | |
-| Karlo | | | | | |
+| Karlo |2 |2 |3 |3|Very fast and easy to get going, but trust dropped when we found the phone layout problem ourselves, despite the agent's tests |
 | Petar | | | | | |
 
 ## Summary (fill in at the end)
