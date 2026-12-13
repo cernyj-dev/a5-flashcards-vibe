@@ -57,7 +57,7 @@ Times are from the first prompt (about 18:36), worked out from the agent's "done
 | 1:02 | rework | Prompt 6: a person found on a phone that the summary was too long. The agent measured before and after (637 → 328 px). |
 | 1:22 | rework | Prompt 7: dark mode. The agent ran 1,036 contrast checks and found a slip from its own earlier change (prompt 2). |
 
-**Frustration:** the transcript shows none. How the team felt should come from the ratings in `telemetry.md` (still empty).
+**Frustration:** the transcript shows none. The ratings in `telemetry.md` agree that it was low: Jakub gave frustration 2 out of 5 and Karlo gave 2 out of 5. The one real annoyance was the phone summary in prompt 6. Karlo's trust rating dropped when the team found the phone layout problem itself, despite the agent's tests. Petar's ratings are not in the log yet.
 
 ## 5. Time and numbers
 
@@ -74,12 +74,6 @@ Times are from the first prompt (about 18:36), worked out from the agent's "done
 
 - **Planning time:** 0 (by design), but the agent used `acceptance.md` from the repo.
 - **Wall-clock:** about 1h22m from first prompt to last answer. The other ~39 min was people testing, deciding and writing prompts.
-- **Criteria met (agent's claim):** after the first prompt, at 0:09. The manual QA on Netlify and a phone is not logged yet.
-- **Rework:** 2 bugs fixed by the agent itself, 1 layout redo asked for by a person (prompt 6), and 1 contrast slip found later by the agent.
-
-## 6. Still to check
-
-
-- [ ] Manual QA results and defects (`telemetry.md` "Defects found in manual QA" is empty).
-- [ ] The team's ratings (effort, frustration, trust) in `telemetry.md`.
-- [ ] End time including the merge to `main` and the Netlify check.
+- **Criteria met:** the agent claimed all 7 after the first prompt, at 0:09. Manual QA on the live Netlify site (desktop Chrome, a real phone, Firefox and Safari) later passed 7 / 7 on desktop and 7 / 7 on phone, with no new defects. The only defect on record is D1 (a 2-card "Due today" round can earn a medal), reported by Petar.
+- **End time:** the last agent answer was at about 19:58. `dev` was merged into `main` at 20:05:35 (the only production deploy of the session), so `telemetry.md` gives a total of 1h28m44s up to the merge.
+- **Rework:** `telemetry.md` counts 3 episodes: 2 bugs fixed by the agent itself, and 1 layout redo asked for by a person (prompt 6). The contrast slip from prompt 2, which the agent found and fixed during prompt 7, is not counted there; counting it would make 4.
