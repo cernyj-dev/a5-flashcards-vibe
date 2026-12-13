@@ -90,7 +90,7 @@ Scale 1 (very low) to 5 (very high).
 | Person | Effort | Frustration | Trust in the AI output | Confidence in the final result | Comments |
 |---|---|---|---|---|---|
 | Jakub | 2 | 2 | 3 | 4 | Final webapp looks solid, I like the light/auto/dark setting. I think it could be improved in the UX department, for example if Known or To review buttons automatically showed the next card. And obviously larger variaty of portuguese words to practice would be better, but the requirement was to have at least 8, so this isnt really anything negative. |
-| Karlo | | | | | |
+| Karlo | 2 | 2 | 3 | 3 | Very fast and easy to get going, but trust dropped when we found the phone layout problem ourselves, despite the agent's tests |
 | Petar | | | | | |
 
 ## Summary
