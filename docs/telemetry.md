@@ -56,6 +56,9 @@ After prompt 7: `/export` of the transcript at 20:01:36, logs committed at 20:02
 | 1 | 18:41 to 18:43, prompt 1 | Confirmation toast overlapped the nav and deck chips on phones | Agent (screenshots) | Rework, self-corrected |
 | 2 | 18:43 to 18:45, prompt 1 | Restart button stuck out about 8 px past the edge at 320 px | Agent (Playwright check) | Rework, self-corrected |
 | 3 | 19:32:48, prompt 6 | Medal summary and shelf from prompt 5 too long on a phone; compacted | Human (phone screenshot) | Rework, human-triggered |
+| 4 | prompt 7, about 19:46 to 19:58 | The solid chip colours from prompt 2 left one number just below the contrast limit; found by the agent's contrast checks during dark mode and fixed | Agent (1,036 contrast checks) | Rework, self-corrected |
+
+Episode 4 was added after the team agreed one definition: rework is when something already built is redone or thrown away. The agent fixed it on its own during prompt 7, which is why earlier drafts of this log counted 3 episodes and 1 fix.
 
 Within episode 3 the agent also fixed two small things it found itself: "Back to cards" wrapped at 320 px, and Finish could leave the page scrolled partway down. These are part of episode 3, not counted separately.
 
@@ -98,7 +101,8 @@ Scale 1 (very low) to 5 (very high).
 | Item | Value |
 |---|---|
 | Number of production deploys | 1 during the session (5 on the project overall) |
-| Total rework episodes | 3: 2 self-corrected by the agent (prompt 1), 1 human-triggered (prompt 6) |
+| Total rework episodes | 4: 3 self-corrected by the agent (2 in prompt 1, 1 in prompt 7), 1 human-triggered (prompt 6) |
+| Fixes after the app first ran | 2: the phone summary layout (prompt 6, human-triggered) and the contrast slip (prompt 7, fixed by the agent on its own) |
 | Total defects found | 1 (D1, reported by Petar). Jakub's QA on desktop, phone, Firefox and Safari found no further defects; he reports medals work in his testing. D2 (Restart in "Due today" mode starts a full round) was considered by design and not logged. |
 | Number of prompts | 7 |
 | Prompts that needed a fix-up / retry | 1 (prompt 6) |
